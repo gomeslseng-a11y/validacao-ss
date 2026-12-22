@@ -1,0 +1,132 @@
+// Versão offline: guarda tudo no próprio aparelho (IndexedDB) e oferece ao
+// app.js as mesmas funções de dados, fotos e arquivos da versão online.
+{
+const abre = new Promise((ok, no) => { const q = indexedDB.open("ssv-local", 1); q.onupgradeneeded = () => { q.result.createObjectStore("docs"); q.result.createObjectStore("fotos"); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const tx = async (st, modo, f) => { const d = await abre; return new Promise((ok, no) => { const t = d.transaction(st, modo), q = f(t.objectStore(st)); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no({ code: (t.error || q.error)?.name === "QuotaExceededError" ? "quota_exceeded" : "unavailable" }); }); };
+const docs = new Map(), fotos = new Map(), urls = new Map(), ouve = new Set();
+const carregou = (async () => {
+  for (const [st, m] of [["docs", docs], ["fotos", fotos]]) { const [k, v] = [await tx(st, "readonly", s => s.getAllKeys()), await tx(st, "readonly", s => s.getAll())]; k.forEach((id, i) => m.set(id, v[i])); }
+})();
+const snap = p => ({ id: p.split("/").pop(), exists: docs.has(p), data: () => docs.get(p), metadata: { fromCache: false } });
+const avisar = () => ouve.forEach(f => f());
+const grava = async (p, d) => { await tx("docs", "readwrite", s => s.put(d, p)); docs.set(p, d); avisar(); };
+const escuta = f => { ouve.add(f); carregou.then(f); return () => ouve.delete(f); };
+const db = {
+  doc: p => ({ onSnapshot: f => escuta(() => f(snap(p))), set: d => grava(p, d), update: d => grava(p, { ...docs.get(p), ...d }) }),
+  collection: c => ({ limit: () => ({ onSnapshot: f => escuta(() => f({ docs: [...docs.keys()].filter(k => k.startsWith(c + "/")).map(snap), metadata: { fromCache: false } })) }) })
+};
+const novoId = () => crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2);
+const poeFoto = async (id, blob) => { try { await tx("fotos", "readwrite", s => s.put(blob, id)); } catch (e) { throw { code: e.code === "quota_exceeded" ? "quota_or_state" : e.code }; } fotos.set(id, blob); };
+const assets = {
+  upload: async blob => { const id = novoId(); await poeFoto(id, blob); return { id }; },
+  delete: async id => { await tx("fotos", "readwrite", s => s.delete(id)); fotos.delete(id); }
+};
+window.fotoLocal = id => { if (!fotos.has(id)) return ""; if (!urls.has(id)) urls.set(id, URL.createObjectURL(fotos.get(id))); return urls.get(id); };
+const toque = matchMedia("(pointer:coarse)").matches;
+const instalado = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.soTeclado = () => !navigator.onLine || (ios && instalado);
+async function save({ filename, data }) {
+  const file = new File([data], filename, { type: data.type || "application/pdf" });
+  if (toque && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return { status: "saved" }; }
+    catch (e) { throw { code: e.name === "AbortError" ? "declined" : e.name === "NotAllowedError" ? "toque" : "unavailable" }; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return { status: "saved" };
+}
+const caps = { db, assets, downloads: { save } };
+window.claude = { use: async n => { await carregou; return caps[n] || null; } };
+
+/* ---------- painel: planilha, cópia de segurança, uso offline ---------- */
+const $ = s => document.querySelector(s), norm = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const pn = document.createElement("section"); pn.id = "local";
+pn.innerHTML = `<h2>Dados neste aparelho</h2><p id="lcTxt"></p>
+<div class="row"><label class="bt arq" id="lcPlan">Carregar planilha<input type="file" id="arqPlan" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>
+<div class="row"><button class="bt s" id="lcSalva">Salvar cópia de segurança</button><label class="bt s arq">Restaurar cópia<input type="file" id="arqCopia" accept=".json,application/json"></label></div>
+<p class="av" id="lcMsg" role="status"></p><p class="dica" id="lcOff"></p>`;
+const diz = (t, ruim) => { $("#lcMsg").textContent = t; $("#lcMsg").classList.toggle("er", !!ruim); };
+function painel() {
+  const b = docs.get("base/planilha");
+  if (b) { if (pn.previousElementSibling !== $("#zeraTudo")) $("#zeraTudo").after(pn); } else if (pn.nextElementSibling !== $("#areas")) $("#areas").before(pn);
+  $("#zeraTudo").hidden = $(".busca").hidden = !b;
+  $("#lcSalva").disabled = !b;
+  $("#lcTxt").textContent = b ? `${b.rows.length} solicitações de ${b.arquivo}. As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos.`
+    : ios && !instalado ? "Primeiro instale: toque em Compartilhar e em \"Adicionar à Tela de Início\". Depois abra pelo ícone novo e carregue a planilha lá, porque o que for feito aqui no Safari não passa para o app instalado."
+    : "Carregue a planilha com as SS para começar. Ela fica só neste aparelho.";
+  if (!b) $("#conta").textContent = "Nenhuma planilha carregada";
+}
+const COL = { n: ["ss", "n ss", "numero ss"], tag: ["tag"], eq: ["area", "equipamento"], ter: ["necessita terceiro", "requer terceiro", "terceiro"], desc: ["descricao"] };
+async function planilha(file) {
+  const w = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  for (const nome of w.SheetNames) {
+    const l = XLSX.utils.sheet_to_json(w.Sheets[nome], { header: 1, raw: true, defval: "" });
+    const h = l.slice(0, 20).findIndex(r => r.some(c => COL.n.includes(norm(c))) && r.some(c => norm(c) === "descricao"));
+    if (h < 0) continue;
+    const cab = l[h].map(norm), i = Object.fromEntries(Object.entries(COL).map(([k, op]) => [k, op.map(o => cab.indexOf(o)).find(x => x >= 0) ?? -1]));
+    const pega = (r, k) => i[k] < 0 ? "" : String(r[i[k]] ?? "").trim(), vistos = new Set();
+    const rows = l.slice(h + 1).map(r => ({ n: pega(r, "n").replace(/[^\w.-]/g, ""), tag: pega(r, "tag") || "Sem TAG", eq: pega(r, "eq") || "Sem área", ter: /^s/.test(norm(pega(r, "ter"))), desc: pega(r, "desc") })).filter(r => r.n && !vistos.has(r.n) && vistos.add(r.n));
+    if (rows.length) return rows;
+  }
+  throw new Error("Não achei as colunas SS e Descrição nesse arquivo.");
+}
+const cheia = d => d && (d.done || d.cls || d.obs?.trim() || d.mats?.length || d.fotos?.length || d.ter != null);
+pn.addEventListener("change", async e => {
+  const t = e.target, f = t.files?.[0]; if (!f) return; 
+  try {
+    if (t.id === "arqPlan") {
+      diz("Lendo a planilha…");
+      const rows = await planilha(f), tem = new Set(rows.map(r => r.n));
+      // SS já preenchida que saiu da planilha nova continua na lista.
+      const ficam = (docs.get("base/planilha")?.rows || []).filter(r => !tem.has(r.n) && cheia(docs.get("ss/" + r.n)));
+      await grava("base/planilha", { unidade: "454 Florestópolis", arquivo: f.name, rows: [...rows, ...ficam] });
+      diz(`${rows.length} solicitações carregadas.` + (ficam.length ? ` ${ficam.length} já preenchida(s) que não estão na planilha nova foram mantidas.` : ""));
+      navigator.storage?.persist?.().catch(() => {});
+    } else {
+      const linhas = (await f.text()).split("\n").filter(Boolean);
+      let cab; try { cab = JSON.parse(linhas[0]); } catch {}
+      if (cab?.tipo !== "copia-ss") throw new Error("Esse arquivo não é uma cópia de segurança deste app.");
+      const vai = async () => {
+        diz("Restaurando…");
+        try {
+          const novos = [];
+          for (const l of linhas.slice(1)) { const x = JSON.parse(l); if (x.foto) await poeFoto(x.foto, new Blob([Uint8Array.from(atob(x.b), c => c.charCodeAt(0))], { type: "image/jpeg" })); else novos.push(x); }
+          for (const x of novos) await grava(x.doc, x.d);
+          diz("Cópia restaurada.");
+        } catch { diz("Não consegui restaurar tudo. Tente de novo com o mesmo arquivo.", true); }
+      };
+      if (![...docs].some(([k, d]) => k.startsWith("ss/") && cheia(d))) await vai();
+      else {
+        $("#confT").textContent = "Restaurar a cópia?"; $("#confP").textContent = "As SS que estão na cópia substituem as que estão neste aparelho. Não dá para desfazer.";
+        $("#confS").textContent = "Restaurar"; $("#confS").onclick = () => { $("#conf").close(); vai(); }; $("#conf").showModal();
+      }
+    }
+  } catch (x) { diz(x.message || "Não consegui abrir esse arquivo.", true); }
+  t.value = ""; painel();
+});
+let copia;
+const b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1] || ""); r.onerror = no; r.readAsDataURL(b); });
+pn.addEventListener("click", async e => {
+  if (e.target.id !== "lcSalva") return;
+  const d = new Date(), dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  try {
+    if (!copia) {
+      diz("Preparando a cópia…");
+      const partes = [JSON.stringify({ tipo: "copia-ss", v: 1, em: d.toISOString() }) + "\n"];
+      const usadas = new Set([...docs.values()].flatMap(x => (x.fotos || []).map(f => f.id)));
+      for (const [id, b] of fotos) if (usadas.has(id)) partes.push(JSON.stringify({ foto: id, b: await b64(b) }) + "\n");
+      for (const [k, x] of docs) partes.push(JSON.stringify({ doc: k, d: x }) + "\n");
+      copia = new Blob(partes, { type: "application/json" });
+    }
+    await save({ filename: `Copia-SS-${dia}.json`, data: copia }); copia = null; diz("Cópia pronta. Guarde o arquivo fora deste aparelho.");
+  } catch (x) { if (x?.code === "toque") diz("Cópia pronta. Toque de novo em Salvar cópia de segurança."); else { copia = null; diz(x?.code === "declined" ? "" : "Não consegui gerar a cópia.", true); } }
+});
+ouve.add(() => { copia = null; });
+carregou.then(() => { painel(); ouve.add(painel); setTimeout(painel, 200); }).catch(() => { $("#conta").textContent = "Este navegador não deixou guardar os dados. Saia da navegação privada e abra de novo."; });
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { $("#lcOff").textContent = "O uso sem internet não ficou pronto. Abra de novo com internet."; });
+  navigator.serviceWorker.ready.then(() => { $("#lcOff").textContent = "Pronto para usar sem internet."; });
+}
+$("#lista").append(pn);
+}

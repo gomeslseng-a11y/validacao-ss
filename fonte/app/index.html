@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Validação das SS</title>
+<meta name="claude:search" content="Aplicativo de campo para validar solicitações de serviço por área. A pessoa abre cada SS, tira fotos, dita observações e materiais em lista, classifica a demanda, informa se requer serviço de terceiro e gera um relatório em PDF; dá para resetar uma SS ou todas. Visual verde e branco, com o logotipo no topo, feito para celular. Também: checklist de manutenção, vistoria, ordem de serviço.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141413,#f3f3ef);--mut:light-dark(#5c5c57,#b4b4ad);--conc:light-dark(#ededea,#2a2a28);--line:light-dark(#cfcfca,#454541);--g:light-dark(#14734b,#5cc194);--gi:light-dark(#fff,#0d2118);--red:light-dark(#b3261e,#ff9a91)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:6px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+#marca{background:#fff;color:#14734b}
+#marca img{height:30px;width:auto;margin-right:auto;display:block}
+#topo{background:#14734b;color:#fff}
+#topo .w{padding-block:16px 20px}
+#marca .w{padding-block:9px}
+claude-header{display:flex;align-items:center;gap:8px;min-height:44px;--claude-color:#14734b}
+#unidade{font-weight:600}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+#prog{display:flex;gap:2px;margin:16px 0 8px}
+#prog i{flex:1;height:26px;background:#ffffff38}
+#prog i.a{background:#ffffff90}#prog i.f{background:#fff}#prog i.n{margin-left:4px}
+#conta{font-weight:500}
+.bt{padding:10px 18px;font-weight:600;background:var(--g);color:var(--gi);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bt.s{background:var(--conc);color:var(--ink)}
+#marca .bt{background:#14734b;color:#fff}
+.bt:disabled{opacity:.45;cursor:default}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#corpo{display:grid;gap:32px;padding-block:20px 90px}
+.busca{display:grid;gap:10px;margin-bottom:12px}
+input[type=search],input[type=text],textarea,select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{min-height:104px;resize:vertical;display:block}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--conc);border-radius:8px;padding:4px;gap:4px}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:5px;font-weight:600;font-size:15px;text-align:center;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--g);color:var(--gi)}
+.seg label:has(:focus-visible){outline:3px solid var(--g);outline-offset:2px}
+details{border-top:1px solid var(--line)}
+#areas>details:last-child{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer;font-weight:600;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{margin-left:auto;font-size:15px;font-weight:500;color:var(--mut)}
+summary svg{transition:rotate .15s}details[open] summary svg{rotate:90deg}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:left;padding:12px;background:var(--conc);margin-bottom:8px}
+.li b{font-weight:600}.li p{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.li[aria-current=true]{box-shadow:inset 0 0 0 2px var(--g)}
+.st{font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:4px}
+.st.f{color:var(--g);font-weight:600}.st svg{width:16px;height:16px}
+#det{scroll-margin-top:10px}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.nav span{flex:1;text-align:right;font-size:14px;color:var(--mut)}
+.ic{width:44px;display:inline-grid;place-items:center;background:var(--conc)}
+#det h2{font-size:30px;line-height:1.1;letter-spacing:-.01em}
+.sub{color:var(--mut);font-weight:500}
+.desc{background:var(--conc);padding:14px;border-radius:6px;margin-top:14px;overflow-wrap:anywhere}
+section.c{margin-top:28px}
+section.c h3{font-size:19px;line-height:1.3;margin-bottom:10px}
+.dica{font-size:14px;color:var(--mut);margin-top:8px}
+.av{font-size:15px;font-weight:600;margin-top:8px}.er{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row>*{flex:1 1 150px}
+.bt.per{background:none;color:var(--red);box-shadow:inset 0 0 0 1px currentColor}#zeraTudo{width:100%;margin-top:24px}
+.mic.on{background:var(--g);color:var(--gi)}
+.arq{border-radius:6px;position:relative;overflow:hidden;min-height:48px}
+.arq input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+.arq:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fotos:not(:empty){margin-bottom:10px}
+.fotos figure{margin:0;position:relative;aspect-ratio:4/3;background:var(--conc);border-radius:6px;overflow:hidden}
+.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos button{position:absolute;top:4px;right:4px;width:44px;background:#141413cc;color:#fff;display:grid;place-items:center}
+.fotos figcaption{position:absolute;inset:auto 0 0;background:#141413cc;color:#fff;font-size:13px;padding:3px 8px}
+ol{list-style:none;margin:0 0 10px;padding:0}
+ol li{display:grid;grid-template-columns:22px 64px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-bottom:6px}
+ol li>span{color:var(--mut);font-weight:600}
+#ok{width:100%;min-height:54px;margin-top:28px;font-size:17px}
+#aviso{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;background:#141413;color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:8px;min-height:56px;box-shadow:0 0 0 1px #ffffff40;z-index:9}
+#aviso span{flex:1}#aviso button{color:#7fdcb2;font-weight:700;padding:0 12px}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);width:min(480px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:24px;margin-bottom:14px}dialog label.f{display:block;font-weight:600;margin:14px 0 6px}
+.vazio{padding:28px 16px;background:var(--conc);border-radius:6px;text-align:center}
+#lado{display:none}
+@media(max-width:899px){body.aberta #lista,body.aberta #topo{display:none}body.aberta #marca{border-bottom:3px solid #14734b}}
+@media(min-width:900px){#corpo{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}#lado{display:block}body.aberta #lado{display:none}#voltar{display:none!important}
+#lista{position:sticky;top:0;max-height:100vh;overflow:auto;padding:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div id="marca"><div class="w"><claude-header><img src="logo.png" alt="Cocamar" width="169" height="30"><button class="bt" id="abreRel"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7"/></svg>Relatório</button></claude-header></div></div>
+<div id="topo"><div class="w">
+  <p id="unidade">454 Florestópolis</p>
+  <h1>Validação das SS</h1>
+  <div id="prog" aria-hidden="true"></div>
+  <p id="conta">Carregando as solicitações…</p>
+</div></div></header>
+<main class="w" id="corpo">
+  <div id="lista">
+    <div class="busca">
+      <input type="search" id="q" placeholder="Buscar SS, TAG ou descrição" aria-label="Buscar SS, TAG ou descrição">
+      <div class="seg" role="radiogroup" aria-label="Situação">
+        <label><input type="radio" name="fil" id="fil-t" value="t" checked>Todas</label>
+        <label><input type="radio" name="fil" id="fil-p" value="p">Pendentes</label>
+        <label><input type="radio" name="fil" id="fil-v" value="v">Validadas</label>
+      </div>
+    </div>
+    <div id="areas"></div>
+    <button class="bt per" id="zeraTudo">Resetar todas as SS</button>
+  </div>
+  <div id="det" hidden></div>
+  <p id="lado" class="vazio">Escolha uma solicitação na lista para validar.</p>
+</main>
+<dialog id="rel" aria-labelledby="relT">
+  <h2 id="relT">Relatório em PDF</h2>
+  <label class="f" for="relArea">Área</label><select id="relArea"></select>
+  <label class="f" for="relQual">Quais solicitações</label>
+  <select id="relQual"><option value="v">Só as validadas</option><option value="p">As que têm algo preenchido</option><option value="t">Todas</option></select>
+  <p class="av" id="relN" role="status"></p>
+  <div class="row"><button class="bt s" id="relX">Fechar</button><button class="bt" id="relOk">Gerar PDF</button></div>
+</dialog>
+<dialog id="conf" aria-labelledby="confT"><h2 id="confT"></h2><p id="confP"></p><div class="row" style="margin-top:20px"><button class="bt s" id="confN">Cancelar</button><button class="bt per" id="confS">Apagar</button></div></dialog>
+<div id="aviso" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+<script src="materiais.js"></script>
+<script src="jspdf.js" defer></script>
+<script src="relatorio.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
