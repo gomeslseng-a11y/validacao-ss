@@ -43,17 +43,23 @@ const $ = s => document.querySelector(s), norm = t => String(t ?? "").normalize(
 const pn = document.createElement("section"); pn.id = "local";
 pn.innerHTML = `<h2>Dados neste aparelho</h2><p id="lcTxt"></p>
 <div class="row"><label class="bt arq" id="lcPlan">Carregar planilha<input type="file" id="arqPlan" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>
-<div class="row"><button class="bt s" id="lcSalva">Salvar cópia de segurança</button><label class="bt s arq">Restaurar cópia<input type="file" id="arqCopia" accept=".json,application/json"></label></div>
 <p class="av" id="lcMsg" role="status"></p><p class="dica" id="lcOff"></p>`;
+const cp = document.createElement("section"); cp.id = "copia";
+cp.innerHTML = `<div class="row"><button class="bt s" id="lcSalva">Baixar .json</button><label class="bt s arq">Importar .json<input type="file" id="arqCopia"></label></div><p class="dica" id="cpMsg" role="status"></p>`;
+const ultima = v => { try { if (v) localStorage.setItem("ssv-copia", v); return +localStorage.getItem("ssv-copia"); } catch { return 0; } };
+const quando = t => new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const dizC = (t, ruim) => { $("#cpMsg").textContent = t; $("#cpMsg").classList.toggle("er", !!ruim); };
 const diz = (t, ruim) => { $("#lcMsg").textContent = t; $("#lcMsg").classList.toggle("er", !!ruim); };
 function painel() {
   const b = docs.get("base/planilha");
   if (b) { if (pn.previousElementSibling !== $("#zeraTudo")) $("#zeraTudo").after(pn); } else if (pn.nextElementSibling !== $("#areas")) $("#areas").before(pn);
   $("#zeraTudo").hidden = $(".busca").hidden = !b;
+  if (!cp.isConnected) $(".busca").before(cp);
   $("#lcSalva").disabled = !b;
+  if (!$("#cpMsg").textContent) dizC(ultima() ? `Último download: ${quando(ultima())}` : "Baixe de vez em quando e guarde o arquivo fora deste aparelho.");
   $("#lcPlan").classList.toggle("s", !!b); $("#lcPlan").firstChild.data = b ? "Carregar outra planilha" : "Carregar planilha";
   $("#lcTxt").textContent = ios && !instalado ? "Primeiro instale: toque em Compartilhar e em \"Adicionar à Tela de Início\" e abra pelo ícone novo. O que for preenchido aqui no Safari não passa para o app instalado."
-    : b ? `${b.rows.length} solicitações de ${b.arquivo}. ${window.naNuvem?.() ? "Com a nuvem ligada, a cópia é uma segurança a mais." : "As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos."}`
+    : b ? `${b.rows.length} solicitações de ${b.arquivo}. ${window.naNuvem?.() ? "" : "As fotos e os textos ficam só neste aparelho."}`
     : "Carregue a planilha com as SS para começar. Ela fica só neste aparelho.";
   if (!b) $("#conta").textContent = "Nenhuma planilha carregada";
 }
@@ -82,6 +88,31 @@ async function usa(rows, arquivo) {
 carregou.then(() => docs.has("base/planilha") ? null : fetch("planilha.json").then(x => x.ok ? x.json() : null)).then(async e => {
   if (e && !docs.has("base/planilha")) { await usa(e.rows, e.arquivo); diz(""); painel(); }
 }).catch(() => {});
+cp.addEventListener("change", async e => {
+  const f = e.target.files?.[0]; if (!f) return;
+  dizC("Importando…");
+  try {
+    const linhas = (await f.text()).split("\n").filter(Boolean);
+    let cab; try { cab = JSON.parse(linhas[0]); } catch {}
+    if (cab?.tipo !== "copia-ss") throw { msg: "Esse arquivo não é um .json baixado deste app." };
+    const { junta, completa, mesmo } = window.ssJuncao; let k = 0, base;
+    // As fotos entram antes das fichas que apontam para elas.
+    for (const l of linhas.slice(1)) {
+      const x = JSON.parse(l); if (!x.foto) continue;
+      await poeFoto(x.foto, new Blob([Uint8Array.from(atob(x.b), c => c.charCodeAt(0))], { type: "image/jpeg" }));
+      for (const p of ["env/", "apaga/"]) if (docs.delete(p + x.foto)) await tx("docs", "readwrite", s => s.delete(p + x.foto));
+    }
+    for (const l of linhas.slice(1)) {
+      const x = JSON.parse(l);
+      if (x.doc === "base/planilha") base = x.d;
+      else if (/^ss\//.test(x.doc || "")) { const era = docs.get(x.doc), novo = junta(null, x.d, era || {}, true); if (cheia(x.d) && !mesmo(era, novo)) { await grava(x.doc, novo); k++; } }
+    }
+    if (base) { const era = docs.get("base/planilha"), novo = era ? completa(era, base) : base; if (novo !== era) await grava("base/planilha", novo); }
+    dispatchEvent(new Event("ssv-fotos"));
+    dizC(k ? `Importado: ${k} SS recuperada(s) ou completada(s).` : "Importado: este aparelho já tinha tudo o que está no arquivo.");
+  } catch (x) { dizC(x.msg || (x.code === "quota_exceeded" || x.code === "quota_or_state" ? "Falta espaço neste aparelho para importar tudo." : "Não consegui importar tudo. Tente de novo com o mesmo arquivo."), true); }
+  e.target.value = "";
+});
 const cheia = d => d && (d.done || d.cls || d.obs?.trim() || d.mats?.length || d.fotos?.length || d.ter != null);
 pn.addEventListener("change", async e => {
   const t = e.target, f = t.files?.[0]; if (!f) return; 
@@ -90,44 +121,28 @@ pn.addEventListener("change", async e => {
       diz("Lendo a planilha…");
       await usa(await planilha(f), f.name);
       navigator.storage?.persist?.().catch(() => {});
-    } else {
-      const linhas = (await f.text()).split("\n").filter(Boolean);
-      let cab; try { cab = JSON.parse(linhas[0]); } catch {}
-      if (cab?.tipo !== "copia-ss") throw new Error("Esse arquivo não é uma cópia de segurança deste app.");
-      const vai = async () => {
-        diz("Restaurando…");
-        try {
-          const novos = [];
-          for (const l of linhas.slice(1)) { const x = JSON.parse(l); if (x.foto) await poeFoto(x.foto, new Blob([Uint8Array.from(atob(x.b), c => c.charCodeAt(0))], { type: "image/jpeg" })); else novos.push(x); }
-          for (const x of novos) await grava(x.doc, x.d);
-          diz("Cópia restaurada.");
-        } catch { diz("Não consegui restaurar tudo. Tente de novo com o mesmo arquivo.", true); }
-      };
-      if (![...docs].some(([k, d]) => k.startsWith("ss/") && cheia(d))) await vai();
-      else {
-        $("#confT").textContent = "Restaurar a cópia?"; $("#confP").textContent = "As SS que estão na cópia substituem as que estão neste aparelho. Não dá para desfazer.";
-        $("#confS").textContent = "Restaurar"; $("#confS").onclick = () => { $("#conf").close(); vai(); }; $("#conf").showModal();
-      }
     }
   } catch (x) { diz(x.message || "Não consegui abrir esse arquivo.", true); }
   t.value = ""; painel();
 });
 let copia;
 const b64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1] || ""); r.onerror = no; r.readAsDataURL(b); });
-pn.addEventListener("click", async e => {
+cp.addEventListener("click", async e => {
   if (e.target.id !== "lcSalva") return;
-  const d = new Date(), dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const d = new Date(), dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
   try {
     if (!copia) {
-      diz("Preparando a cópia…");
+      dizC("Preparando o arquivo com as fotos…");
       const partes = [JSON.stringify({ tipo: "copia-ss", v: 1, em: d.toISOString() }) + "\n"];
       const usadas = new Set([...docs.values()].flatMap(x => (x.fotos || []).map(f => f.id)));
       for (const [id, b] of fotos) if (usadas.has(id)) partes.push(JSON.stringify({ foto: id, b: await b64(b) }) + "\n");
       for (const [k, x] of docs) if (/^(ss|base)\//.test(k)) partes.push(JSON.stringify({ doc: k, d: x }) + "\n");
       copia = new Blob(partes, { type: "application/json" });
     }
-    await save({ filename: `Copia-SS-${dia}.json`, data: copia }); copia = null; diz("Cópia pronta. Guarde o arquivo fora deste aparelho.");
-  } catch (x) { if (x?.code === "toque") diz("Cópia pronta. Toque de novo em Salvar cópia de segurança."); else { copia = null; diz(x?.code === "declined" ? "" : "Não consegui gerar a cópia.", true); } }
+    await save({ filename: `Dados-SS-${dia}.json`, data: copia }); copia = null; ultima(String(Date.now()));
+    const fora = [...docs.values()].flatMap(x => x.fotos || []).filter(f => !fotos.has(f.id)).length;
+    dizC(fora ? `Arquivo gerado, mas ${fora} foto(s) ainda não tinham chegado da nuvem e ficaram fora. Sincronize e baixe de novo.` : "Arquivo gerado. Guarde uma cópia fora deste aparelho, no Drive ou por e-mail.", !!fora);
+  } catch (x) { if (x?.code === "toque") dizC("Arquivo pronto. Toque de novo em Baixar .json."); else { copia = null; dizC(x?.code === "declined" ? "Download cancelado." : "Não consegui gerar o arquivo.", true); } }
 });
 window.ssLocal = { docs, fotos, tx, poeFoto, avisar, ouve, carregou, cheia };
 ouve.add(() => { copia = null; });
