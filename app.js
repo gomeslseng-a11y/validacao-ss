@@ -160,7 +160,7 @@ function pintaLista() {
     if (!vis.length) return "";
     return `<details data-a="${esc(a)}" ${q || abertas.has(a) ? "open" : ""}><summary>${I.dir}${esc(a)}<span>${todas.filter(b => ver(b.n).done).length} de ${todas.length}</span></summary>${vis.map(b => {
       const d = ver(b.n).done;
-      return `<button class="li" data-n="${esc(b.n)}" aria-current="${b.n === atual}"><b>${esc(b.tag)} · SS ${esc(b.n)}</b><span class="st ${d ? "f" : ""}">${d ? I.ok + "Validada" : mexida(b.n) ? "Em andamento" : "Pendente"}</span><p>${esc(b.desc)}</p></button>`;
+      return `<button class="li" data-n="${esc(b.n)}" aria-current="${b.n === atual}"><b>${esc(b.tag)} · SS ${esc(b.n)}</b><span class="st ${d ? "f" : ""}">${ver(b.n).conflito ? "Conferir" : d ? I.ok + "Validada" : mexida(b.n) ? "Em andamento" : "Pendente"}</span><p>${esc(b.desc)}</p></button>`;
     }).join("")}</details>`;
   }).join("");
   $("#areas").innerHTML = html || `<p class="vazio">Nenhuma solicitação encontrada com esse filtro.</p>`;
@@ -188,6 +188,9 @@ function rota() {
   if (matchMedia("(max-width:899px)").matches) scrollTo(0, b ? 0 : rolagem); else if (b) $("#det").scrollIntoView({ block: "nearest" });
 }
 addEventListener("hashchange", rota);
+const editando = () => $("#det").contains(document.activeElement) && document.activeElement.matches("textarea,input[type=text]");
+window.ssOcupada = n => !!pend[n] || (atual === n && (editando() || !!parar));
+addEventListener("ssv-fotos", () => { if (atual) pintaFotos(); });
 let vista = "";
 const marca = n => JSON.stringify(ver(n));
 function pintaFicha() {
@@ -197,6 +200,7 @@ function pintaFicha() {
   <div class="nav"><button class="bt s" id="voltar">${I.esq}Lista</button><button class="ic" id="ant" aria-label="SS anterior" ${i ? "" : "disabled"}>${I.esq}</button><button class="ic" id="prox" aria-label="Próxima SS" ${o[i + 1] ? "" : "disabled"}>${I.dir}</button><span id="est" role="status"></span></div>
   <h2>SS ${esc(b.n)}</h2><p class="sub">${esc(b.tag === b.eq ? b.tag : b.tag + " · " + b.eq)} · ${esc(unidade)}</p>
   <p class="desc">${esc(b.desc)}</p>
+  ${v.conflito ? `<div class="conf"><p>${esc(v.conflito)} Confira os campos abaixo.</p><button class="bt" id="viConf">Já conferi</button></div>` : ""}
   <section class="c"><h3>Fotos</h3><div class="fotos" id="fotos"></div>
     <div class="row"><label class="bt s arq">${I.cam}Tirar foto<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="bt s arq">${I.gal}Galeria<input type="file" id="gal" accept="image/*" multiple></label></div></section>
   <section class="c"><h3><label for="obs">Observações</label></h3><textarea id="obs" placeholder="Fale ou digite o que foi visto no local">${esc(v.obs)}</textarea>
@@ -268,6 +272,7 @@ det.addEventListener("click", e => {
     muda(n, { done: !v.done, doneAt: v.done ? null : Date.now() }); pintaFim();
     if (!v.done) avisa("SS " + n + " validada");
   }
+  if (b.id === "viConf") { muda(n, { conflito: null }); pintaFicha(); }
   if (b.id === "zera1") { pedeZerar([n]); return; }
   if (b.id === "pdf1") { b.disabled = true; pdfDe([ssDe(n)], "SS " + n, `SS-${n}.pdf`, t => { b.textContent = t; }).finally(() => { b.disabled = false; }); }
   if (b.id !== "voltar") { vista = marca(n); pintaLista(); }
@@ -281,7 +286,7 @@ function zera(ns) {
   fila = fila.filter(f => !ns.includes(f.ss));
   for (const n of ns) {
     try { localStorage.removeItem("ssv-mat-" + n); } catch {}
-    if (salvo[n] || pend[n]) muda(n, { obs: "", mats: [], fotos: [], cls: null, ter: null, done: false, doneAt: null });
+    if (salvo[n] || pend[n]) muda(n, { obs: "", mats: [], fotos: [], cls: null, ter: null, done: false, doneAt: null, ...(ver(n).conflito ? { conflito: null } : {}) });
   }
   ultimo = null;
   avisa(ns.length > 1 ? "Todas as SS foram resetadas" : `SS ${ns[0]} resetada`);
@@ -293,7 +298,7 @@ function pedeZerar(ns) {
   if (!pronto) return avisa("Aguarde os dados carregarem para resetar");
   const geral = ns.length > 1, k = ns.filter(mexida).length;
   $("#confT").textContent = geral ? "Resetar todas as SS?" : `Resetar a SS ${ns[0]}?`;
-  $("#confP").textContent = `${geral ? `Isso apaga fotos, observações, materiais e classificação de todas (${k} com algo preenchido).` : "Isso apaga as fotos, as observações, os materiais e a classificação desta SS."} Os dados da planilha continuam. Não dá para desfazer.`;
+  $("#confP").textContent = `${geral ? `Isso apaga fotos, observações, materiais e classificação de todas (${k} com algo preenchido).` : "Isso apaga as fotos, as observações, os materiais e a classificação desta SS."} Os dados da planilha continuam.${window.naNuvem?.() ? " Vale para todos os aparelhos conectados." : ""} Não dá para desfazer.`;
   $("#confS").onclick = () => { $("#conf").close(); zera(ns); };
   $("#conf").showModal();
 }
@@ -369,7 +374,7 @@ $("#relOk").onclick = async () => {
     salvo = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
     if (!s.metadata.fromCache && !pronto) { pronto = true; grava(); envia(); }
     pintaLista();
-    if (atual && marca(atual) !== vista && !$("#det").contains(document.activeElement)) pintaFicha(); else estado();
+    if (atual && marca(atual) !== vista && !editando() && !parar) pintaFicha(); else estado();
   }, caiu);
 })();
 addEventListener("online", () => { grava(); envia(); });

@@ -9,7 +9,7 @@ const carregou = (async () => {
 })();
 const snap = p => ({ id: p.split("/").pop(), exists: docs.has(p), data: () => docs.get(p), metadata: { fromCache: false } });
 const avisar = () => ouve.forEach(f => f());
-const grava = async (p, d) => { await tx("docs", "readwrite", s => s.put(d, p)); docs.set(p, d); avisar(); };
+const grava = async (p, d) => { docs.set(p, d); await tx("docs", "readwrite", s => s.put(d, p)); avisar(); };
 const escuta = f => { ouve.add(f); carregou.then(f); return () => ouve.delete(f); };
 const db = {
   doc: p => ({ onSnapshot: f => escuta(() => f(snap(p))), set: d => grava(p, d), update: d => grava(p, { ...docs.get(p), ...d }) }),
@@ -19,16 +19,15 @@ const novoId = () => crypto.randomUUID?.() || Date.now() + "-" + Math.random().t
 const poeFoto = async (id, blob) => { try { await tx("fotos", "readwrite", s => s.put(blob, id)); } catch (e) { throw { code: e.code === "quota_exceeded" ? "quota_or_state" : e.code }; } fotos.set(id, blob); };
 const assets = {
   upload: async blob => { const id = novoId(); await poeFoto(id, blob); return { id }; },
-  delete: async id => { await tx("fotos", "readwrite", s => s.delete(id)); fotos.delete(id); }
+  delete: async id => { await tx("fotos", "readwrite", s => s.delete(id)); fotos.delete(id); if (docs.has("env/" + id)) { docs.set("apaga/" + id, { ok: 1 }); await tx("docs", "readwrite", s => s.put({ ok: 1 }, "apaga/" + id)); avisar(); } }
 };
 window.fotoLocal = id => { if (!fotos.has(id)) return ""; if (!urls.has(id)) urls.set(id, URL.createObjectURL(fotos.get(id))); return urls.get(id); };
-const toque = matchMedia("(pointer:coarse)").matches;
 const instalado = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 window.soTeclado = () => !navigator.onLine || (ios && instalado);
 async function save({ filename, data }) {
   const file = new File([data], filename, { type: data.type || "application/pdf" });
-  if (toque && navigator.canShare?.({ files: [file] })) {
+  if (ios && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return { status: "saved" }; }
     catch (e) { throw { code: e.name === "AbortError" ? "declined" : e.name === "NotAllowedError" ? "toque" : "unavailable" }; }
   }
@@ -54,7 +53,7 @@ function painel() {
   $("#lcSalva").disabled = !b;
   $("#lcPlan").classList.toggle("s", !!b); $("#lcPlan").firstChild.data = b ? "Carregar outra planilha" : "Carregar planilha";
   $("#lcTxt").textContent = ios && !instalado ? "Primeiro instale: toque em Compartilhar e em \"Adicionar à Tela de Início\" e abra pelo ícone novo. O que for preenchido aqui no Safari não passa para o app instalado."
-    : b ? `${b.rows.length} solicitações de ${b.arquivo}. As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos.`
+    : b ? `${b.rows.length} solicitações de ${b.arquivo}. ${window.naNuvem?.() ? "Com a nuvem ligada, a cópia é uma segurança a mais." : "As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos."}`
     : "Carregue a planilha com as SS para começar. Ela fica só neste aparelho.";
   if (!b) $("#conta").textContent = "Nenhuma planilha carregada";
 }
@@ -124,16 +123,21 @@ pn.addEventListener("click", async e => {
       const partes = [JSON.stringify({ tipo: "copia-ss", v: 1, em: d.toISOString() }) + "\n"];
       const usadas = new Set([...docs.values()].flatMap(x => (x.fotos || []).map(f => f.id)));
       for (const [id, b] of fotos) if (usadas.has(id)) partes.push(JSON.stringify({ foto: id, b: await b64(b) }) + "\n");
-      for (const [k, x] of docs) partes.push(JSON.stringify({ doc: k, d: x }) + "\n");
+      for (const [k, x] of docs) if (/^(ss|base)\//.test(k)) partes.push(JSON.stringify({ doc: k, d: x }) + "\n");
       copia = new Blob(partes, { type: "application/json" });
     }
     await save({ filename: `Copia-SS-${dia}.json`, data: copia }); copia = null; diz("Cópia pronta. Guarde o arquivo fora deste aparelho.");
   } catch (x) { if (x?.code === "toque") diz("Cópia pronta. Toque de novo em Salvar cópia de segurança."); else { copia = null; diz(x?.code === "declined" ? "" : "Não consegui gerar a cópia.", true); } }
 });
+window.ssLocal = { docs, fotos, tx, poeFoto, avisar, ouve, carregou, cheia };
 ouve.add(() => { copia = null; });
 carregou.then(() => { painel(); ouve.add(painel); setTimeout(painel, 200); }).catch(() => { $("#conta").textContent = "Este navegador não deixou guardar os dados. Saia da navegação privada e abra de novo."; });
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { $("#lcOff").textContent = "O uso sem internet não ficou pronto. Abra de novo com internet."; });
+  // Versão nova baixada: recarrega sozinho, se ninguém estiver no meio de algo.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!document.body.classList.contains("aberta") && !$("dialog[open]") && !document.activeElement?.matches("input,textarea,select")) location.reload();
+  }, { once: true });
   navigator.serviceWorker.ready.then(() => { $("#lcOff").textContent = "Pronto para usar sem internet."; });
 }
 $("#lista").append(pn);
