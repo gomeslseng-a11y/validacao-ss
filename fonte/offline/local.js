@@ -52,8 +52,9 @@ function painel() {
   if (b) { if (pn.previousElementSibling !== $("#zeraTudo")) $("#zeraTudo").after(pn); } else if (pn.nextElementSibling !== $("#areas")) $("#areas").before(pn);
   $("#zeraTudo").hidden = $(".busca").hidden = !b;
   $("#lcSalva").disabled = !b;
-  $("#lcTxt").textContent = b ? `${b.rows.length} solicitações de ${b.arquivo}. As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos.`
-    : ios && !instalado ? "Primeiro instale: toque em Compartilhar e em \"Adicionar à Tela de Início\". Depois abra pelo ícone novo e carregue a planilha lá, porque o que for feito aqui no Safari não passa para o app instalado."
+  $("#lcPlan").classList.toggle("s", !!b); $("#lcPlan").firstChild.data = b ? "Carregar outra planilha" : "Carregar planilha";
+  $("#lcTxt").textContent = ios && !instalado ? "Primeiro instale: toque em Compartilhar e em \"Adicionar à Tela de Início\" e abra pelo ícone novo. O que for preenchido aqui no Safari não passa para o app instalado."
+    : b ? `${b.rows.length} solicitações de ${b.arquivo}. As fotos e os textos ficam só aqui: salve uma cópia de tempos em tempos.`
     : "Carregue a planilha com as SS para começar. Ela fica só neste aparelho.";
   if (!b) $("#conta").textContent = "Nenhuma planilha carregada";
 }
@@ -71,17 +72,24 @@ async function planilha(file) {
   }
   throw new Error("Não achei as colunas SS e Descrição nesse arquivo.");
 }
+// SS já preenchida que não está na planilha nova continua na lista.
+async function usa(rows, arquivo) {
+  const tem = new Set(rows.map(r => r.n));
+  const ficam = (docs.get("base/planilha")?.rows || []).filter(r => !tem.has(r.n) && cheia(docs.get("ss/" + r.n)));
+  await grava("base/planilha", { unidade: "454 Florestópolis", arquivo, rows: [...rows, ...ficam] });
+  diz(`${rows.length} solicitações carregadas.` + (ficam.length ? ` ${ficam.length} já preenchida(s) que não estão na planilha nova foram mantidas.` : ""));
+}
+// Planilha que já vem no app: só entra se o aparelho ainda não tiver nenhuma.
+carregou.then(() => docs.has("base/planilha") ? null : fetch("planilha.json").then(x => x.ok ? x.json() : null)).then(async e => {
+  if (e && !docs.has("base/planilha")) { await usa(e.rows, e.arquivo); diz(""); painel(); }
+}).catch(() => {});
 const cheia = d => d && (d.done || d.cls || d.obs?.trim() || d.mats?.length || d.fotos?.length || d.ter != null);
 pn.addEventListener("change", async e => {
   const t = e.target, f = t.files?.[0]; if (!f) return; 
   try {
     if (t.id === "arqPlan") {
       diz("Lendo a planilha…");
-      const rows = await planilha(f), tem = new Set(rows.map(r => r.n));
-      // SS já preenchida que saiu da planilha nova continua na lista.
-      const ficam = (docs.get("base/planilha")?.rows || []).filter(r => !tem.has(r.n) && cheia(docs.get("ss/" + r.n)));
-      await grava("base/planilha", { unidade: "454 Florestópolis", arquivo: f.name, rows: [...rows, ...ficam] });
-      diz(`${rows.length} solicitações carregadas.` + (ficam.length ? ` ${ficam.length} já preenchida(s) que não estão na planilha nova foram mantidas.` : ""));
+      await usa(await planilha(f), f.name);
       navigator.storage?.persist?.().catch(() => {});
     } else {
       const linhas = (await f.text()).split("\n").filter(Boolean);

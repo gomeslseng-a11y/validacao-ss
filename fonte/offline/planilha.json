@@ -1,0 +1,348 @@
+{
+"arquivo": "Pasta1.xlsx",
+"rows": [
+{
+"n": "28832",
+"tag": "CCM",
+"eq": "CCM",
+"ter": true,
+"desc": "está ocorrendo curto em diversos pontos na casa de máquinas."
+},
+{
+"n": "28126",
+"tag": "COM0001",
+"eq": "Compressor",
+"ter": true,
+"desc": "MOTOR APRESENTA FALHAS QUE NECESSITA AVALIAÇÃO DO ELETRICISTA PARA DIAGNOSTICAR SE O MOTOR ESTÁ PARADO OU PRESSOSTATO E MANÔMETRO. MOTOR: SOBREAQUECIMENTO, QUEIMA DE ENROLAMENTO, VIBRAÇÃO EXCESSIVA, CURTO-CIRCUITO E FALHA NA FIXAÇÃO FALHOU."
+},
+{
+"n": "28125",
+"tag": "COM0003",
+"eq": "Compressor",
+"ter": true,
+"desc": "EQUIPAMENTO ESTÁ PARADO NA OFICINA NECESSITA DE REPAROS. FILTROS. PAINEL ELÉTRICO NÃO ESTÁ ACIONANDO. LUBRIFIL FALHOU."
+},
+{
+"n": "27951",
+"tag": "ELE0001",
+"eq": "Elevador",
+"ter": true,
+"desc": "CHAPARIA DA CABEÇA DO ELEVADOR 1 ENCONTRA-SE DANIFICADA POR DESGATE DO TEMPO. PODRE."
+},
+{
+"n": "27605",
+"tag": "ELE0002",
+"eq": "Elevador",
+"ter": true,
+"desc": "Fiação de acionamento do motor em curto necessita a troca"
+},
+{
+"n": "27944",
+"tag": "ELE0003",
+"eq": "Elevador",
+"ter": true,
+"desc": "CORREIA DO ELEVADOR 3 ENCONTRA-SE COM CORREIA DANIFICADA E INTEGRIDADE (DESGASTE EXCESSIVO) ANTIGA."
+},
+{
+"n": "27943",
+"tag": "ELE0004",
+"eq": "Elevador",
+"ter": true,
+"desc": "O CABO DE AÇO É ANTIGO. CHAPARIA DA CABEÇA ESTÁ PODRE."
+},
+{
+"n": "28116",
+"tag": "ELE0004",
+"eq": "Elevador",
+"ter": true,
+"desc": "MAQUINA ESTA PARADA. transmissão deu problema. Equipamento parado necessita retirada para"
+},
+{
+"n": "28692",
+"tag": "ELE0004",
+"eq": "Elevador",
+"ter": true,
+"desc": "ELEVADOR PAROU E NECESSITA DE MANUTENÇÃO"
+},
+{
+"n": "27942",
+"tag": "ELE0005",
+"eq": "Elevador",
+"ter": true,
+"desc": "CABOS DE AÇO ESTÃO VELHOS E DESGASTADOS. POLIA: POSSUI VIBRAÇÃO EXCESSIVA, BUCHA SOLTA. ROLO: FALTA EMBORRACHAR."
+},
+{
+"n": "28709",
+"tag": "ELE0005",
+"eq": "Elevador",
+"ter": true,
+"desc": "equipamento parou de funcionar"
+},
+{
+"n": "27940",
+"tag": "ELE0006",
+"eq": "Elevador",
+"ter": true,
+"desc": "CABEÇA DE CHAPARIA PODRE DO ELEVADOR 6"
+},
+{
+"n": "27941",
+"tag": "ELE0007",
+"eq": "Elevador",
+"ter": true,
+"desc": "A INTEGRIDADE ENCONTRA-SE COM MUITO DESGASTE E A INTEGRIDADE DA EMENDA ENCONTRA-SE PÉSSIMA. A CABEÇA DA CHAPARIA ENCONTRA-SE DANIFICADA, NECESSITANDO REPARO URGENTE."
+},
+{
+"n": "27894",
+"tag": "ELE0011",
+"eq": "Elevador",
+"ter": true,
+"desc": "Solicito revisão no tensionamento do elevador pois não aguenta a capacidade nominal e para com carga fazendo assim trabalhar com pouca carga na descarga do tombador"
+},
+{
+"n": "27958",
+"tag": "EST0001",
+"eq": "Fornalha",
+"ter": true,
+"desc": "SISTEMA DE ALIMENTAÇÃO (LENHA) CORRENTES, PAINEL E ACIONAMENTO ESTÃO EM NÃO CONFORMIDADE. AS GRELHAS ESTÃO QUEBRADAS. CAMERA DE COMBUSTÃO: PORTA DE ALIMENTAÇÃO ESTÁ DANIFICADA E AS CHAPARIAS PODRES. A CHAMINÉ ESTÁ CAÍDA POIS NÃO FOI FEITA A REFORMA DE FORMA COMPLETA."
+},
+{
+"n": "27960",
+"tag": "EST0002",
+"eq": "Fornalha",
+"ter": true,
+"desc": "AS GRELHAS ESTÃO QUEBRADAS. A PAREDE DE SACRIFICIO COMEÇOU A CAIR UMA PARTE. PORTA DE ALIMENTAÇÃO DANIFICADA, E CHAPOARIAS PODRES. A CHAMINÉ ESTÁ CAÍDA POIS NÃO FOI REALIZADA REFORMA COMPLETA."
+},
+{
+"n": "28139",
+"tag": "FTT0001",
+"eq": "Fita transportadora",
+"ter": true,
+"desc": "ROLETE POSSUI PROBLEMA DE INTEGRIDADE (DESGASTE, TRAVAMENTO, QUEBRA)"
+},
+{
+"n": "28708",
+"tag": "MOE0005",
+"eq": "Moega",
+"ter": true,
+"desc": "Portão da moega não está abrindo devido a um incidente com o tombador onde danificou o portão."
+},
+{
+"n": "28129",
+"tag": "RDL0001",
+"eq": "Redler",
+"ter": true,
+"desc": "EQUIPAMENTO APRESENTA FALHA NA CORRENTE PARTE: ELOS (DEFORMAÇÃO/QUEBRA) E PARAFUSOS DE FIXAÇÃO ESTÃO PRECÁRIOS. ESTRUTURA: APRESENTA FALHA NO TRILHO GUIA (DESGASTE/DEFORMAÇÃO) E INTEGRIDADE CALHA (DEFORMAÇÃO/ DESGASTE/ TRINCAS)"
+},
+{
+"n": "28131",
+"tag": "RDL0002",
+"eq": "Redler",
+"ter": true,
+"desc": "EQUIPAMENTO APRESENTA PROBLEMA NA CORRENTE: ELOS (DEFORMAÇÃO/QUEBRA); ESTRUTURA APRESENTA FALHA: TRILHO GUIA (DESGASTE/DEFORMAÇÃO); INTEGRIDADE CALHA (DEFORMAÇÃO/DESGASTE/ TRINCAS)"
+},
+{
+"n": "28158",
+"tag": "RDL0002",
+"eq": "Redler",
+"ter": true,
+"desc": "equipamento necessita de manutenção pois encontra-se com sua integridade ruim (deformação, desgaste, trincas)"
+},
+{
+"n": "28094",
+"tag": "RSC0001",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA TRANSPORTADORA DO SECADOR 1 POSSUI VAZAMENTO DE OLEO, PROBLEMA DE TRAVAMENTO, SUP. AQUECIMENTO, BASE. RUÍDO EXCESSIVO. HELICOIDE E EIXO POSSUI PARAFUSOS DE FIXAÇÃO/MANCAL QUEBRADOS. INTEGRIDADE DO HELICOIDE: TRINCA, QUEBRA, EMPENADOS. ESTRUTURA COM PROBLEMA NA INTEGRIDADE CALHA (DEFORMAÇÃO/DESGASTE/TRINCAS)"
+},
+{
+"n": "28162",
+"tag": "RSC0001",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO SILO 1 ENCONTRA-SE COM PROBLEMA NA ESTRUTURA INTEGRIDADE."
+},
+{
+"n": "28159",
+"tag": "RSC0002",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO SECADOR 2 APRESENTA VAZAMENTO DE OLEO, PROBLEMA DE INTEGRIDADE (TRAVAMENTO, BASE, SUP AQUECIMENTO) RUÍDO EXCESSIVO.HELICÓIDE E EIXO ESTÃO COM PARAFUSOS QUEBRADOS E INTEGRIDADE COMPROMETIDA. ESTRUTURA RUIM. NECESSITA DE MANUTENÇÃO URGENTE."
+},
+{
+"n": "28166",
+"tag": "RSC0002",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO SILO 2 APRESENTA PROBLEMAS DE INTEGRIDADE NOS MANCAIS, NOS ROLAMENTOS. PROBLEMA NA POLIA: INTEGRIDADE, ACIONAMENTO. NECESSARIA MANUTENÇÃO."
+},
+{
+"n": "28160",
+"tag": "RSC0003",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO REDLER 3 APRESENTA PROBLEMA DE INTEGRIDADE (DESGASTE, TRAVAMENTO). HELICOIDE E EIXO COM QUEBRA DE PARAFUSOS DE FIXAÇÃO E MANCAL. INTEGRIDADE DO HELICOIDE (DEFORMAÇÃO, TRINCA, FINO) INTEGRIDADE DO EIXO: (TRINCAS, QUEBRAS) ESTRUTURA PROBLEMA INTEGRIDADE DE CALHA. MANUTENÇÃO URGENTE."
+},
+{
+"n": "28167",
+"tag": "RSC0003",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "POLIA DO SILO 3 APRESENTA PRBLEMA DE INTEGRIDADE E ACIONAMENTO."
+},
+{
+"n": "28169",
+"tag": "RSC0005",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO SILO 5 APRESENTA PROBLEMAS DE INTEGRIDADE NOS MANCAIS E ROLAMENTO."
+},
+{
+"n": "28168",
+"tag": "RSC0006",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA TRANSPORTADORA SILO 6 APRESENTA PROBLEMAS DE INTEGRIDADE NOS MANCAIS. PROBLEMA DE INTEGRIDADE NO ROLAMENTO. PROBLEMA DE INTEGRIDADE NA POLIA."
+},
+{
+"n": "28346",
+"tag": "RSC0007",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "motor da rosca do silo 7 pegou fogo, parou de funcionar."
+},
+{
+"n": "28156",
+"tag": "RSC0010",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "ROSCA DO SILO 10 APRESENTA PROBLEMA NOS MANCAIS (INTEGRIDADE: AQUECIMENTO, DESGASTE, TRINCA, QUEBRA). ROLAMENTO: INTEGRIDADE: (GESGASTE E TRAVAMENTO). POLIA: INTEGRIDADE: TRINCA, DESGASTE, DESALINHAMENTO). ACIONAMENTO: CORRENTE, CORREIRA, ENGREMAGENS"
+},
+{
+"n": "28144",
+"tag": "RSC0013",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "HELICOIDE E EIXO APRESENTA PARAFUSOS DE FIXAÇÃO QUEBRADOS. INTEGRIDADE DO HELICOIDE COMPROMETIDA (DEFORMAÇÃO/TRINCA/FINO)"
+},
+{
+"n": "28157",
+"tag": "RSC0014",
+"eq": "Rosca transportadora",
+"ter": true,
+"desc": "A ROSCA ENCONTRA-SE COM EMENDA DE CANTONEIRA NECESSITA DE TROCA URGENTE."
+},
+{
+"n": "28141",
+"tag": "SCG0001",
+"eq": "Secador",
+"ter": true,
+"desc": "CHAPARIAS POSSUEM PROBLEMA DE INTEGRIDADE DOS TRAVAMENTOS, CORROSÃO FUROS E DEFORMAÇÃO. CAIXA SILO: INTEGRIDADE (DEFORMAÇÃO/ QUEBRA/CORROSÃO)"
+},
+{
+"n": "28142",
+"tag": "SCG0002",
+"eq": "Secador",
+"ter": true,
+"desc": "SECADOR 2 POSSUI PROBLEMAS NAS CHAPARIAS: INTEGRIDADE DOS TRAVAMENTOS, INTEGRIDADE (CORROSÃO/FUROS/DEFORMAÇÃO). CAIXA SILO: INTEGRIDADE (DEFORMAÇÃO/QUEBRA/CORROSÃO)"
+},
+{
+"n": "28061",
+"tag": "SIL0001",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPÉU: POSSUI FALTA DE VEDAÇÃO, ESTÁ COM GOTEIRA. BASE: FALTA VEDAÇÃO. VÁRIOS PONTOS DA TERMOMETRIA NÃO FUNCIONA, NEM O SENSOR."
+},
+{
+"n": "28063",
+"tag": "SIL0002",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPÉU: VEDAÇÃO, MUITA GOTEIRA. CHAPARIA: UMA CHAPA PROXIMO A BASE COM AVARIA. BASE: FALHO, MUITA UMIDADE. TERMOMETRIA: ROMPIMENTO DE CABOS E ESTAÇÃO METEOROLÓFICA FALHOU. BASE DANIFICADA."
+},
+{
+"n": "28064",
+"tag": "SIL0003",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPEU: FALTA VEDAÇÃO, POSSUI MUITA GOTEIRA. A CHAPARIA PROXIMA A PORTA ESTÁ PODRE COM FUROS, NECESSITA TROCA DA PORTA E ANEL. A BASE ESTÁ COM MUITA UMIDADE, PROBLEMA NA VEDAÇÃO. TERMOMETRIA: ROMPIMENTO DE CABOS, ESTAÇÃO METEOROLICA. ALTOMAÇÃO NÃO ESTA FUNCIONANDO"
+},
+{
+"n": "28065",
+"tag": "SIL0004",
+"eq": "Silo",
+"ter": true,
+"desc": "BASE: A VEDAÇÃO FALHOU. VÁRIOS CABOS NF AUTOMAÇÃO NÃO ESTÃO FUNCIONANDO."
+},
+{
+"n": "28066",
+"tag": "SIL0005",
+"eq": "Silo",
+"ter": true,
+"desc": "O CHAPÉU ESTÁ COM VÁRIAS GOTEIRAS, PROBLEMA VEDAÇÃO. A BASE PROBLEMA VEDAÇÃO, MUITA UMIDADE.. ESTAÇÃO METEOROLÓGICA: FALHOU. ALTOMAÇÃO NÃO ESTÁ FUNCIONANDO"
+},
+{
+"n": "28068",
+"tag": "SIL0006",
+"eq": "Silo",
+"ter": true,
+"desc": "A BASE ESTÁ COM PROBLEMA DE VEDAÇÃO, POSSUI GOTEIRAS. A BASE ESTÁ COM PROBLEMA DE UMIDADE. TERMOMETRIA: ROMPIMENTO DE CABOS E ESTAÇÃO METEOROLÓGICA: FALHOU. AUTOMAÇÃO NÃO FUNCIONA."
+},
+{
+"n": "28071",
+"tag": "SIL0007",
+"eq": "Silo",
+"ter": true,
+"desc": "A CHAPARIA ENCONTRA-SE PODRE. A BASE ESTÁ COM PROBLEMA DE VEDAÇÃO. TERMOMETRIA ENCONTRA-SE ROMPIMENTO DE CABOS E ALTOMAÇÃO NÃO ESTÁ FUNCIONANDO."
+},
+{
+"n": "28072",
+"tag": "SIL0008",
+"eq": "Silo",
+"ter": true,
+"desc": "ALTOMAÇÃO NÃO FUNCIONA."
+},
+{
+"n": "28074",
+"tag": "SIL0009",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPÉU DO SILO POSSUI MUITA GOTEIRA. BASE POSSUI MUIT UMIDADE. ALTOMAÇÃO NÃO FUNCIONA"
+},
+{
+"n": "28075",
+"tag": "SIL0010",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPÉU POSSUI MUITA GOTEIRA. VEDAÇÃO DA BASE FALHOU. TERMOMETRIA: ROMPIMENTO DE CABOS E ESTAÇÃO METEOROLÓGICA FALHOU. ALTOMAÇÃO NÃO FUNCIONA."
+},
+{
+"n": "28076",
+"tag": "SIL0011",
+"eq": "Silo",
+"ter": true,
+"desc": "CHAPÉU POSSUI GOTEIRA. CHAPARIA POSSUI IMPROVISO PROXIMO A PORTA. BASE POSSUI PROBLEMA NA VEDAÇÃO. TEMOMETRIA: ROMPIMENTO DE CABOS E ESTAÇÃO METEOROLÓGICA FALHOU. ALTOMAÇÃO NÃO FUNCIONA."
+},
+{
+"n": "28077",
+"tag": "SIL0012",
+"eq": "Silo",
+"ter": true,
+"desc": "hapéu possui goteira, a vedação da base está com umidade. Canaleta da aeração está entupida. Termometria: rompimento e cabos e estação meteorológica falhou. Altomação nao funciona"
+},
+{
+"n": "28078",
+"tag": "SIL0013",
+"eq": "Silo",
+"ter": true,
+"desc": "falha no rompimento de cabos e estação meteorológica."
+},
+{
+"n": "28079",
+"tag": "SIL0014",
+"eq": "Silo",
+"ter": true,
+"desc": "possui falha na estação meteorológica e rompimento de cabos."
+}
+]
+}
